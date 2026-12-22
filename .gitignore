@@ -1,0 +1,15 @@
+mdp.env
+.env*
+*.env
+dashboard.html
+node_modules/
+journal.md
+captures/
+maquettes/
+conception.md
+plan-*.md
+n8n/
+supabase/
+.DS_Store
+dist/
+*.log

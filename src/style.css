@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: #f3f4f1;
+    --surface: #fff;
+    --line: #d9dddb;
+    --muted: #545b57;
+    --ink: #181b19;
+    --accent: #295c38;
+    --button: #f8f9f8;
+    --hover: #eceeec;
+    --field: #fff;
+    --raised: #f7f8f7;
+    --stream: #fafafa;
+    --incoming: #fff;
+    --outgoing: #dcecd9;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --canvas: #121917;
+    --surface: #1b2421;
+    --line: #35433c;
+    --muted: #b0bfb5;
+    --ink: #edf2eb;
+    --accent: #c1deb0;
+    --button: #25322c;
+    --hover: #35483c;
+    --field: #111b16;
+    --raised: #1d2922;
+    --stream: #151e19;
+    --incoming: #29362e;
+    --outgoing: #334730;
+  }
+  html { font: 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; @apply bg-canvas text-ink; }
+  h1,h2 { font-family: Georgia,"Times New Roman",serif; @apply font-medium leading-[1.14]; }
+  h1 { @apply text-[clamp(2rem,3.3vw,3.6rem)] tracking-[-.045em]; }
+  h2 { @apply text-[1.45rem] tracking-[-.025em]; }
+  h2 small { @apply ml-1.5 align-middle font-sans text-xs font-medium; }
+  h3 { @apply text-[.87rem] font-semibold; }
+  small,label { @apply text-muted; }
+  label { @apply block text-[.87rem]; }
+  button { @apply rounded-lg border border-line bg-button px-[.85rem] py-[.48rem] text-[.87rem] text-inherit hover:bg-hover disabled:cursor-default disabled:opacity-[.52] dark:border-[#405046]; }
+  input,textarea { @apply w-full rounded-lg border border-[#adb3af] bg-field px-[.85rem] py-[.72rem] text-ink placeholder:text-muted dark:border-[#47594c]; }
+  textarea { resize: vertical; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role=alert] { @apply text-[#963e14] dark:text-[#f6c7a1]; }
+  progress { @apply col-span-full h-[5px] w-full appearance-none overflow-hidden rounded bg-line; }
+  progress::-webkit-progress-bar { @apply bg-line dark:bg-[#303e35]; }
+  progress::-webkit-progress-value { @apply bg-[#696f6c] dark:bg-[#9ebf8d]; }
+  progress::-moz-progress-bar { @apply bg-[#696f6c] dark:bg-[#9ebf8d]; }
+}
+@layer components {
+  button[aria-pressed=true] { @apply border-[#888f8a] bg-hover font-semibold text-ink dark:border-accent dark:bg-accent dark:text-[#18281a]; }
+  .primary { @apply border-accent bg-accent font-semibold text-white hover:bg-[#204e2d] dark:text-[#18281a] dark:hover:bg-[#d6ebc8]; }
+}
+
+/* Les surfaces et les indicateurs de la palette de jour. */
+:root:not(.dark) {
+  --panel-shadow: 0 2px 4px #24382909, 0 7px 18px #24382908;
+}
+:root:not(.dark) :is(.panel,.inbox-list,.dialogue,.details) {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+}
+:root:not(.dark) .sidebar { background: white; }
+:root:not(.dark) .inbox {
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+:root:not(.dark) .dialogue { overflow: hidden; }
+:root:not(.dark) .metrics article {
+  --card-bg: #2d694c;
+  --card-fg: #fff;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card-bg);
+  color: var(--card-fg);
+  border-color: transparent;
+  box-shadow: var(--panel-shadow);
+}
+:root:not(.dark) .metrics article:nth-child(4n+2) { --card-bg: #193f35; }
+:root:not(.dark) .metrics article:nth-child(4n+3) { --card-bg: #c9dec3; --card-fg: #19291e; }
+:root:not(.dark) .metrics article:nth-child(4n) { --card-bg: #efdfbe; --card-fg: #302a1e; }
+:root:not(.dark) .metrics article::after {
+  content: ''; position: absolute; z-index: -1; right: -3.4rem; bottom: -5.2rem;
+  width: 8rem; height: 12rem; transform: rotate(30deg); border: 1rem solid currentColor;
+  border-radius: 8rem; opacity: .055; pointer-events: none;
+}
+:root:not(.dark) .metric-icon { display: block; margin-bottom: .6rem; }
+:root:not(.dark) .metrics article strong { order: 1; margin: 0; }
+:root:not(.dark) .metrics article p { order: 2; min-height: 0; margin-top: .35rem; color: inherit; font-weight: 550; }
+:root:not(.dark) .stream { background: #f8faf7; }
+:root:not(.dark) .incoming { border: 1px solid #ced6cd; }
+:root:not(.dark) .outgoing { color: #19291e; }
+@media(max-width:520px) {
+  :root:not(.dark) .inbox { display: grid; grid-template-columns: minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root:not(.dark) .metrics article { transform: none !important; }
+}
+.dark .metrics article { transform: none !important; }
+.sidebar .nav {display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding-inline:.55rem;font-size:.86rem}
+.nav b {font-variant-numeric:tabular-nums;font-size:.8rem}
+.nav .urgent,.badge[data-status=transferee],.thread-head[data-status=transferee],.report {background:#fff0da;color:#843707}
+.nav .urgent {border-radius:20px;padding:1px 6px;white-space:nowrap}
+.transfer-reason {font-size:.87rem;margin:.35rem 0}
+.thread-head[data-status=transferee] {border-left:4px solid #dc6803;flex-wrap:wrap}
+.thread-head[data-status=transferee] small {color:#843707}
+.thread-head[data-status=transferee] button {color:var(--ink)}
+.report {border-radius:8px;padding:.65rem .85rem;margin:.6rem 0;font-size:.85rem;border-left:3px solid #e57c20}
+.report-row {display:flex;align-items:center;justify-content:space-between;width:100%;gap:1rem;text-align:left;padding:1rem;border:0;border-bottom:1px solid var(--line);background:transparent}
+.report-row strong {color:#9c440c}
+.dark .report-row strong {color:#ffb56e}
+.jorge {--advisor:#146849}
+.julien {--advisor:#215eaa}
+.lamia {--advisor:#853d86}
+.legend button {display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem}
+.legend button:not(:first-child)::before {content:"";width:.78rem;height:.78rem;border-radius:50%;background:var(--advisor);box-shadow:0 0 0 1px white}
+.calendar>div {height:126px;overflow:auto}
+.calendar .cal-event,.calendar .cal-event:hover,.calendar .cal-event:disabled {background:var(--advisor);color:white;opacity:1;border:0;font-weight:600}
+.calendar .cal-event:hover {text-decoration:underline}
