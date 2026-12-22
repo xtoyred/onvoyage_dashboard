@@ -130,4 +130,17 @@
 .legend button:not(:first-child)::before {content:"";width:.78rem;height:.78rem;border-radius:50%;background:var(--advisor);box-shadow:0 0 0 1px white}
 .calendar>div {height:126px;overflow:auto}
 .calendar .cal-event,.calendar .cal-event:hover,.calendar .cal-event:disabled {background:var(--advisor);color:white;opacity:1;border:0;font-weight:600}
-.calendar .cal-event:hover {text-decoration:underline}
+.calendar .cal-event:enabled:hover {text-decoration:underline}
+.calendar .cal-event:disabled {cursor:default; text-decoration:none}
+.report[aria-current=true] {outline:2px solid currentColor;outline-offset:2px}
+.day-name {display:none}
+@media (max-width:520px) {
+  .inbox-list:has(.contact) {max-height:310px}
+  .calendar.week {grid-template-columns:1fr}
+  .calendar.week>strong {display:none}
+  .calendar.week>div {height:auto;min-height:0;overflow:visible;padding:.75rem}
+  .calendar.week .day-name {display:inline}
+  .calendar.week .cal-event {padding:.6rem}
+  .calendar.month .cal-event {overflow-wrap:anywhere}
+  .section-head {flex-wrap:wrap}
+}

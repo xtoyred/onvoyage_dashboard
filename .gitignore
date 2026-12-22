@@ -13,3 +13,7 @@ supabase/
 .DS_Store
 dist/
 *.log
+
+.agents/
+.codex/
+.impeccable/
