@@ -1,4 +1,4 @@
-import {deletionError,activeThread,contactNumber,Drafts,pending,transferCount} from './inbox'
+import {handDuration,inHand,deletionError,activeThread,contactNumber,Drafts,pending,transferCount} from './inbox'
 import React,{useEffect,useLayoutEffect,useSyncExternalStore,useRef,useState} from 'react'
 import {db,nom,thread,type Board,type Conversation,type Meeting,type Member,type Message,type Stats} from './data'
 import {dateLabel,duration,email,heure,instant,jour,privateText,shiftDay} from './format'
@@ -26,10 +26,35 @@ function Metrics({values}:{values:[string,number|string][]}){return <div classNa
   <svg className="metric-icon hidden" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={metricSymbols[k]}/></svg>
   <p>{k}</p><strong>{typeof v==='number'?v.toLocaleString('fr-CH'):v}</strong></article>)}</div>}
 function Bars({values,period="Depuis le début"}:{values:Record<string,number>;period?:string}){const sorted=Object.entries(values).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));return sorted.length?<><p className="mt-2 text-muted">{period} · La barre la plus longue représente la catégorie la plus fréquente.</p><div className="bars mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-x-4 gap-y-3 [&>div]:grid [&>div]:grid-cols-[1fr_auto] [&>div]:gap-1 [&>div]:text-[.86rem] dark:[&_strong]:text-accent">{sorted.map(([k,v])=><div key={k}><span>{k}</span><strong>{v}</strong><progress value={v} max={Math.max(1,sorted[0][1])}/></div>)}</div></>:<Empty>Aucune demande sur cette période.</Empty>}
-function ContactRow({c,visible,onClick,active}:{c:Conversation;visible:boolean;onClick:()=>void;active?:boolean}){
+function HandStatus({c,team}:{c:Conversation;team:Member[]}){
+ const [,tick]=useState(0)
+ const held=inHand(c)
+ const since=held?c.main_depuis:null
+ useEffect(()=>{
+   const start=since?Date.parse(since):NaN
+   if(!Number.isFinite(start))return
+   let timer:ReturnType<typeof setTimeout>
+   function schedule(){
+     clearTimeout(timer)
+     const elapsed=Math.max(0,Date.now()-start)
+     timer=setTimeout(update,60000-elapsed%60000)
+   }
+   function update(){tick(n=>n+1);schedule()}
+   schedule()
+   document.addEventListener('visibilitychange',update)
+   return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',update)}
+ },[since])
+ if(!held)return null
+ const duration=handDuration(since,Date.now())
+ const holder=team.find(m=>m.user_id===c.main_a)?.prenom||'Conseiller'
+ return <strong className={'hand-status block'+(duration?.overdue?' overdue':'')}>
+   En main · {holder}{duration?' depuis '+duration.label:''}
+ </strong>
+}
+function ContactRow({c,team,visible,onClick,active}:{c:Conversation;team:Member[];visible:boolean;onClick:()=>void;active?:boolean}){
  const name=nom(c),anon=!Object.keys(c.formulaire||{}).length
  return <button aria-current={active?"true":undefined} className={"contact group flex w-full items-start gap-2.5 rounded-none border-0 border-b border-line bg-transparent px-0.5 py-3 text-left last:border-b-0 "+(active?'rounded-md bg-hover dark:bg-[#2d4033]':'')} onClick={onClick}><span className="avatar grid size-[30px] shrink-0 place-items-center rounded-full bg-hover text-xs dark:bg-[#344a40] dark:text-[#cde4d5] max-[1100px]:hidden">{anon?'V':name.split(' ').slice(0,2).map(s=>s[0]).join('')}</span><span className="contact-text min-w-0 flex-1 [&_b]:block [&_small]:my-0.5 [&_small]:block [&_small]:truncate [&_em]:text-[.71rem] [&_em]:not-italic [&_em]:text-muted"><b>{name}</b>{contactNumber(c,visible)!=='—'&&<small>{contactNumber(c,visible)}</small>}
- {pending(c)&&<strong className="block">À reprendre</strong>}<small>{privateText(c.dernier_message_extrait||'Aucun message',visible)}</small><span data-status={c.statut} className="badge rounded bg-hover px-1.5 py-0.5 text-[.7rem] dark:bg-[#293e30] dark:text-[#c1e4bc]">{labelStatus(c)}</span> <em>score —</em>{anon&&<small>Depuis le {dateLabel(c.cree_le)}</small>}</span><time className="text-[.71rem] text-muted">{jour(c.dernier_message_le)===jour(Date.now())?heure(c.dernier_message_le):dateLabel(c.dernier_message_le)}</time></button>
+ <HandStatus c={c} team={team}/>{pending(c)&&<strong className="block">À reprendre</strong>}<small>{privateText(c.dernier_message_extrait||'Aucun message',visible)}</small><span data-status={c.statut} className="badge rounded bg-hover px-1.5 py-0.5 text-[.7rem] dark:bg-[#293e30] dark:text-[#c1e4bc]">{labelStatus(c)}</span> <em>score —</em>{anon&&<small>Depuis le {dateLabel(c.cree_le)}</small>}</span><time className="text-[.71rem] text-muted">{jour(c.dernier_message_le)===jour(Date.now())?heure(c.dernier_message_le):dateLabel(c.dernier_message_le)}</time></button>
 }
 function RendezVous({r,b,open}:{r:Meeting;b:Board;open:Open}){
  const c=b.conversations.find(c=>c.id===r.conversation_id)
@@ -40,7 +65,7 @@ export function Overview({b,open,navigate,visible}:{b:Board;open:Open;navigate:(
  const groups:Record<string,number>=Object.create(null)
  b.conversations.forEach(c=>{const k=c.canal||'Non renseigné';groups[k]=(groups[k]||0)+1})
  return <>{b.conversations.some(pending)&&<button className="mb-4" onClick={()=>navigate('Transférées')}>Transférées · {transferCount(b.conversations)} →</button>}<Metrics values={[["Messages reçus aujourd’hui",b.today],['Conversations ouvertes',b.conversations.filter(c=>c.statut==='ouverte').length],['Conversations transférées',b.conversations.filter(c=>c.statut==='transferee').length],['Rendez-vous à venir',future.length]]}/>
- <section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><h2>Demandes par canal d’acquisition</h2><Bars values={groups}/></section><div className="columns grid grid-cols-2 gap-4 max-[800px]:grid-cols-1"><section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><div className="section-head flex items-center justify-between gap-2 pb-2.5 [&_button]:text-xs"><h2>Dernières conversations</h2><button onClick={()=>navigate('Toutes')}>Voir toutes</button></div>{b.conversations.slice(0,5).map(c=><ContactRow key={c.id} c={c} visible={visible} onClick={()=>open(c.id)}/>)}{!b.conversations.length&&<Empty>Aucune conversation.</Empty>}</section><section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><div className="section-head flex items-center justify-between gap-2 pb-2.5 [&_button]:text-xs"><h2>Prochains rendez-vous</h2><button onClick={()=>navigate('Calendrier')}>Calendrier</button></div>{future.slice(0,5).map(r=><RendezVous key={r.reference} r={r} b={b} open={open}/>)}{!future.length&&<Empty>Aucun rendez-vous à venir.</Empty>}</section></div></>
+ <section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><h2>Demandes par canal d’acquisition</h2><Bars values={groups}/></section><div className="columns grid grid-cols-2 gap-4 max-[800px]:grid-cols-1"><section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><div className="section-head flex items-center justify-between gap-2 pb-2.5 [&_button]:text-xs"><h2>Dernières conversations</h2><button onClick={()=>navigate('Toutes')}>Voir toutes</button></div>{b.conversations.slice(0,5).map(c=><ContactRow team={b.team} key={c.id} c={c} visible={visible} onClick={()=>open(c.id)}/>)}{!b.conversations.length&&<Empty>Aucune conversation.</Empty>}</section><section className="panel mb-4 min-w-0 rounded-xl border border-line bg-surface p-5 max-[520px]:p-3"><div className="section-head flex items-center justify-between gap-2 pb-2.5 [&_button]:text-xs"><h2>Prochains rendez-vous</h2><button onClick={()=>navigate('Calendrier')}>Calendrier</button></div>{future.slice(0,5).map(r=><RendezVous key={r.reference} r={r} b={b} open={open}/>)}{!future.length&&<Empty>Aucun rendez-vous à venir.</Empty>}</section></div></>
 }
 function Details({c,meetings,visible}:{c:Conversation;meetings:Meeting[];visible:boolean}){
  const form=c.formulaire||{},reserved=meetings.filter(r=>r.conversation_id===c.id)
@@ -99,9 +124,10 @@ function Dialogue({reportId,back,outside,drafts,c,b,me,visible,rev,refresh}:Thre
    seen.current=new Set(bubbles.map(el=>el.dataset.bubble!))
    return animateIn(arrived)
  },[messages])
- const holder=b.team.find(m=>m.user_id===c.main_a)?.prenom||'Conseiller'
+
  return <div ref={dialogue} className="dialogue flex min-h-0 min-w-0 flex-col max-[800px]:h-[70vh] max-[520px]:h-[68vh]">{outside&&<p role="status" className="p-2">Cette conversation ne correspond plus au filtre actif.</p>}<div data-status={c.statut} className="thread-head flex items-start justify-between gap-2 border-b border-line bg-raised p-4 [&_h2]:text-xl"><div className="min-w-0"><h2 id="thread-title" tabIndex={-1}>{nom(c)}</h2>
- <button className="sr-only focus:not-sr-only" onClick={back}>Retour à la liste</button>{c.statut==='transferee'&&<p className="transfer-reason"><b>Transfert à Jorge</b><br/>{privateText(c.transfert_raison||'Demande à reprendre',visible)}</p>}<small>{contactNumber(c,visible)} · {c.serge_actif?(c.statut==='transferee'?'En attente de prise en main':'Serge répond'):holder+' a la main'}</small></div><div className="ml-auto flex shrink-0 flex-col items-end gap-1">{c.main_a!==me.user_id&&<button disabled={busy} onClick={()=>action('prendre_la_main')}>Prendre la main</button>} {!c.serge_actif&&(me.role==='admin'||c.main_a===me.user_id)&&<button disabled={busy} onClick={()=>action('rendre_la_main')}>Rendre la main à Serge</button>}</div></div>
+ <button className="sr-only focus:not-sr-only" onClick={back}>Retour à la liste</button>{c.statut==='transferee'&&<p className="transfer-reason"><b>Transfert à Jorge</b><br/>{privateText(c.transfert_raison||'Demande à reprendre',visible)}</p>}<small>{contactNumber(c,visible)}{!inHand(c)&&(' · '+(pending(c)?'En attente de prise en main':c.serge_actif?'Serge répond':'Serge en pause'))}</small>
+ <HandStatus c={c} team={b.team}/></div><div className="ml-auto flex shrink-0 flex-col items-end gap-1">{c.main_a!==me.user_id&&<button disabled={busy} onClick={()=>action('prendre_la_main')}>Prendre la main</button>} {!c.serge_actif&&(me.role==='admin'||c.main_a===me.user_id)&&<button disabled={busy} onClick={()=>action('rendre_la_main')}>Rendre la main à Serge</button>}</div></div>
  <div className="stream min-h-0 flex-1 overflow-auto bg-stream p-4" ref={stream} onScroll={()=>{const el=stream.current;stick.current=!!el&&el.scrollHeight-el.scrollTop-el.clientHeight<90}}>{loadError&&<p role="alert">Lecture du fil impossible. <button onClick={refresh}>Réessayer</button></p>}
  <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
  {!loadError&&(!loaded?<Empty>Chargement…</Empty>:!messages.length&&<Empty>Aucun message dans ce fil</Empty>)}
@@ -115,7 +141,7 @@ export function ConversationView({reportId,lastRead,failed,showAll,drafts,b,me,f
  const [q,setQ]=useState(''),[limit,more]=useState(100)
  const norm=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
  const needle=norm(q),digits=q.replace(/\D/g,'')
- const rows=b.conversations.filter(c=>(filter==='Toutes'||labelStatus(c)===(filter==='Ouvertes'?'Ouverte':filter==='Avec rendez-vous'?filter:'Transférée'))&&(!needle||norm(nom(c)).includes(needle)||!!digits&&contactNumber(c,true).replace(/\D/g,'').includes(digits)))
+ const rows=b.conversations.filter(c=>(filter==='En main'?inHand(c):filter==='Toutes'||labelStatus(c)===(filter==='Ouvertes'?'Ouverte':filter==='Avec rendez-vous'?filter:'Transférée'))&&(!needle||norm(nom(c)).includes(needle)||!!digits&&contactNumber(c,true).replace(/\D/g,'').includes(digits)))
  const [bulk,setBulk]=useState(false)
  const [focusThread,setFocusThread]=useState(false)
  const list=useRef<HTMLElement>(null)
@@ -187,7 +213,7 @@ export function ConversationView({reportId,lastRead,failed,showAll,drafts,b,me,f
  {failure&&<p role="alert">{failure}</p>}
  {filtered.slice(0,limit).map(r=><div key={r.id} className="flex items-center gap-2">
    {admin&&bulk&&<input className="size-4 shrink-0 accent-accent" type="checkbox" value={r.id} checked={checked.has(r.id)} aria-label={'Sélectionner '+nom(r)} disabled={!r.essai||(!checked.has(r.id)&&checked.size>=500)} onChange={()=>toggle(r)}/>}
-   <ContactRow c={r} active={r.id===c?.id} visible={visible} onClick={()=>{setListOnly(false);select(r.id);setFocusThread(true)}}/>
+   <ContactRow team={b.team} c={r} active={r.id===c?.id} visible={visible} onClick={()=>{setListOnly(false);select(r.id);setFocusThread(true)}}/>
  </div>)}
  {filtered.length>limit&&<button onClick={()=>more(limit+100)}>Afficher plus</button>}
  {!filtered.length&&!failed&&<div className="grid gap-3 py-3">

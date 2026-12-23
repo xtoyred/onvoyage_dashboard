@@ -46,3 +46,17 @@ export function deletionError(code:string){
     default:return 'Suppression non confirmée. Vérifiez la liste avant de réessayer.'
   }
 }
+
+export function inHand(c:Pick<Conversation,'serge_actif'|'main_a'>){
+  return !c.serge_actif && !!c.main_a
+}
+
+export function handDuration(since:string|null,now:number){
+  const start=since ? Date.parse(since) : NaN
+  if(!Number.isFinite(start))return null
+  const minutes=Math.max(0,Math.floor((now-start)/60000))
+  const rest=minutes%60
+  const label=minutes<60 ? minutes+' min' :
+    Math.floor(minutes/60)+' h'+(rest?' '+String(rest).padStart(2,'0'):'')
+  return {label,overdue:minutes>=60}
+}

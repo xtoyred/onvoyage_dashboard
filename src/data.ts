@@ -2,7 +2,7 @@ import {placeReports} from './reports'
 import {createClient} from '@supabase/supabase-js'
 import {instant,jour} from './format'
 export const db=createClient(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_CLE_PUBLIQUE,{db:{schema:'tableau'},auth:{detectSessionInUrl:false}})
-export interface Conversation {id:string;essai:boolean;prenom:string|null;nom:string|null;email:string|null;whatsapp:string|null;destination:string|null;canal:string|null;formulaire:Record<string,string>;statut:'ouverte'|'avec_rdv'|'transferee';serge_actif:boolean;main_a:string|null;transfert_raison:string|null;transfert_le:string|null;cree_le:string;dernier_message_le:string;dernier_message_de:string;dernier_message_extrait:string|null}
+export interface Conversation {id:string;essai:boolean;prenom:string|null;nom:string|null;email:string|null;whatsapp:string|null;destination:string|null;canal:string|null;formulaire:Record<string,string>;statut:'ouverte'|'avec_rdv'|'transferee';serge_actif:boolean;main_a:string|null;main_depuis:string|null;transfert_raison:string|null;transfert_le:string|null;cree_le:string;dernier_message_le:string;dernier_message_de:string;dernier_message_extrait:string|null}
 export interface Message {signalement:string|null;execution:string|null;conversation_id:string;id:number;de:string;texte:string;choix:{items?:{title:string}[]}|null;auteur:string|null;envoi:string|null;envoi_erreur:string|null;envoye_le:string;evenement:string|null}
 export interface Meeting {reference:string;conversation_id:string|null;conseiller:string;debut:string;fin:string;statut:string;note:string|null;annule_le:string|null}
 export interface Member {user_id:string;prenom:string;role:string;actif:boolean}

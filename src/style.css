@@ -144,3 +144,12 @@
   .calendar.month .cal-event {overflow-wrap:anywhere}
   .section-head {flex-wrap:wrap}
 }
+
+.hand-status {margin-top:.3rem;overflow-wrap:anywhere}
+.hand-status.overdue {color:#a84604}
+.dark .hand-status.overdue {color:#ffb56e}
+.thread-head[data-status=transferee] .hand-status.overdue {color:#a84604}
+@media(max-width:520px){
+  .thread-head:has(.hand-status) {flex-wrap:wrap}
+  .thread-head .hand-status {width:max-content;max-width:100%}
+}

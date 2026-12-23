@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest'
-import {activeThread,contactNumber,Drafts,transferCount,deletionError} from './inbox'
+import {handDuration,inHand,activeThread,contactNumber,Drafts,transferCount,deletionError} from './inbox'
 
 it('F1 masque les deux sources, y compris après affichage',()=>{
   for(const c of [{id:'wa-41790000000',whatsapp:null},{id:'simulation',whatsapp:'41790000000'}]){
@@ -37,4 +37,19 @@ it('F14 explique le verrou et ne relaie aucune erreur inconnue',()=>{
   expect(deletionError('42501')).toContain('Accès refusé')
   expect(deletionError('22023')).toContain('Sélection invalide')
   expect(deletionError('message interne')).toBe('Suppression non confirmée. Vérifiez la liste avant de réessayer.')
+})
+
+it.each([
+  [59,'59 min',false],[60,'1 h',true],[135,'2 h 15',true],
+  [65,'1 h 05',true],[0,'0 min',false]
+])('main depuis %i minutes', (minutes,label,overdue)=>{
+  const start='2026-12-23T14:59:00+01:00'
+  expect(handDuration(start,Date.parse(start)+minutes*60000)).toEqual({label,overdue})
+})
+
+it('distingue une prise en main d’un transfert sans titulaire',()=>{
+  expect(inHand({serge_actif:false,main_a:'a'})).toBe(true)
+  expect(inHand({serge_actif:false,main_a:null})).toBe(false)
+  expect(inHand({serge_actif:true,main_a:'a'})).toBe(false)
+  expect(handDuration(null,Date.now())).toBeNull()
 })
