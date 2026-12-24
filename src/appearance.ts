@@ -23,12 +23,6 @@ export function animateIn(target: Element | Element[] | null, distance=5){
   return () => media.revert()
 }
 
-export function liftCard(card: HTMLElement, raised: boolean){
-  if (document.documentElement.classList.contains('dark') ||
-      !window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return
-  gsap.to(card,{y:raised?-3:0,duration:0.17,overwrite:'auto',ease:'power1.out',clearProps:raised?'':'transform'})
-}
-
 export function useAppearance(){
   const [dark,setDark]=useState(applyTheme)
   useLayoutEffect(()=>{
