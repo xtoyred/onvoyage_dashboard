@@ -153,3 +153,11 @@
   .thread-head:has(.hand-status) {flex-wrap:wrap}
   .thread-head .hand-status {width:max-content;max-width:100%}
 }
+
+@media (min-width:801px) {
+  .sidebar .nav {flex-wrap:nowrap;white-space:nowrap;gap:.75rem}
+  .nav .mobile-count {display:none}
+}
+@media (max-width:800px) {
+  .nav .desktop-count {display:none}
+}
