@@ -119,6 +119,7 @@ rounded:
   control: "4px"
   calendar: "2px"
   urgency: "3px"
+  switch-track: "20px"
 spacing:
   section-gap: "2.4rem"
   nav-gap: ".75rem"
@@ -161,13 +162,15 @@ Le menu ordinateur tient sur une ligne par entrée avec les compteurs alignés �
 
 ## Elevation & Depth
 
-Les deux modes utilisent des fonds unis et des séparateurs fins. Une ligne verticale sépare les deux colonnes de la vue d’ensemble au-dessus de 900 px.
+Les deux modes utilisent des fonds unis et des séparateurs fins. Au-dessus de 900 px, une ligne verticale sépare les deux colonnes de la vue d’ensemble. Dans chaque colonne, les rubriques se suivent indépendamment de la hauteur des rubriques voisines.
 
 ## Shapes
 
 Les listes restent ouvertes. Les champs et boutons ont un rayon de 4 px. Les rendez-vous du calendrier utilisent 2 px.
 
 ## Components
+
+L’interrupteur « Mode nuit » garde un libellé fixe. Le curseur se place à droite sur fond vert quand le mode nuit est actif. Le glissement est désactivé si la réduction des animations est demandée.
 
 Le bouton principal passe au vert plus clair au survol de nuit, plus sombre de jour. Les commandes désactivées passent à 52 % d’opacité. Les champs reprennent le fond du thème. Le focus utilise un contour de 2 px décalé de 2 px. La liste, le fil et la fiche voyageur sont les trois zones de conversation.
 

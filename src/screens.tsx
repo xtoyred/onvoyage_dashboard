@@ -77,6 +77,7 @@ export function Overview({b,open,navigate,visible}:{b:Board;open:Open;navigate:(
  }
  return <>
    <div className="daybook">
+    <div className="daybook-column">
     <section>{heading('À reprendre','Transférées',waiting.length?transferCount(b.conversations):'Transférées')}
       {waiting.slice(0,3).map(c=>row(c))}
       {!waiting.length&&<Empty>Aucune conversation à reprendre.</Empty>}
@@ -85,6 +86,8 @@ export function Overview({b,open,navigate,visible}:{b:Board;open:Open;navigate:(
       {held.slice(0,3).map(c=>row(c,true))}
       {!held.length&&<Empty>Aucune conversation en main.</Empty>}
     </section>
+    </div>
+    <div className="daybook-column">
     <section>{heading(today.length?'Rendez-vous du jour':'Prochains rendez-vous','Calendrier','Calendrier')}
       {(today.length?today:future).slice(0,5).map(r=><RendezVous key={r.reference} r={r} b={b} open={open}/>)}
       {!future.length&&<Empty>Aucun rendez-vous à venir.</Empty>}
@@ -99,6 +102,7 @@ export function Overview({b,open,navigate,visible}:{b:Board;open:Open;navigate:(
       })}
       {!b.reports.length&&<Empty>Aucun signalement.</Empty>}
     </section>
+    </div>
    </div>
    <div className="columns grid grid-cols-2 max-[800px]:grid-cols-1">
      <section className="panel">{heading('Dernières conversations','Toutes','Voir toutes')}
